@@ -35,6 +35,11 @@ public class TransactionController {
         return ResponseEntity.ok(transactionService.getTransactions(month, year));
     }
 
+    @GetMapping("/all")
+    public ResponseEntity<List<GetTransactionDTO>> getAllTransactions() {
+        return ResponseEntity.ok(transactionService.getAllTransactions());
+    }
+
     @PostMapping
     public ResponseEntity<GetTransactionDTO> createTransaction(@RequestBody PostTransactionDTO data) {
         return ResponseEntity.status(HttpStatus.CREATED).body(transactionService.saveTransaction(data));

@@ -10,6 +10,8 @@ import java.util.Optional;
 
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
 
+    List<Transaction> findByUser_IdOrderByDateAsc(Long userId);
+
     List<Transaction> findByUser_IdAndDateGreaterThanEqualAndDateLessThanOrderByDateAsc(
             Long userId,
             LocalDateTime start,
