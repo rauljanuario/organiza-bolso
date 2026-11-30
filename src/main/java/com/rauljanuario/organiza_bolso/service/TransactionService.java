@@ -92,6 +92,15 @@ public class TransactionService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<GetTransactionDTO> getAllTransactions() {
+        User user = getAuthenticatedUser();
+        return transactionRepository.findByUser_IdOrderByDateAsc(user.getId())
+                .stream()
+                .map(this::toDTO)
+                .toList();
+    }
+
     private GetTransactionDTO toDTO(Transaction transaction) {
         return new GetTransactionDTO(
                 transaction.getId(),

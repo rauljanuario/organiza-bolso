@@ -44,14 +44,10 @@ public class DashboardService {
 
         for (Transaction transaction : transactionRepository
                 .findByUser_IdAndDateGreaterThanEqualAndDateLessThanOrderByDateAsc(user.getId(), start, end)) {
-            if (transaction.getCategory() == null) {
-                continue;
-            }
-
-            if (transaction.getCategory().getType() == CategoryType.INCOME) {
+            if (isIncome(transaction)) {
                 totalIncome = totalIncome.add(transaction.getAmount());
-            } else if (transaction.getCategory().getType() == CategoryType.EXPENSE) {
-                totalExpense = totalExpense.add(transaction.getAmount());
+            } else {
+                totalExpense = totalExpense.add(transaction.getAmount().abs());
             }
         }
 
@@ -75,14 +71,22 @@ public class DashboardService {
 
             var category = transaction.getCategory();
             summaries.compute(category.getId(), (categoryId, summary) -> {
+                BigDecimal transactionTotal = transaction.getAmount().abs();
                 BigDecimal total = summary == null
-                        ? transaction.getAmount()
-                        : summary.total().add(transaction.getAmount());
+                        ? transactionTotal
+                        : summary.total().add(transactionTotal);
                 return new CategorySummaryDTO(categoryId, category.getName(), total);
             });
         }
 
         return new ArrayList<>(summaries.values());
+    }
+
+    private boolean isIncome(Transaction transaction) {
+        if (transaction.getCategory() != null) {
+            return transaction.getCategory().getType() == CategoryType.INCOME;
+        }
+        return transaction.getAmount().signum() >= 0;
     }
 
     private User getAuthenticatedUser() {
